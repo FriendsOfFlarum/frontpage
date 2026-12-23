@@ -2,6 +2,7 @@
 
 namespace FoF\FrontPage\Api;
 
+use Carbon\Carbon;
 use Flarum\Api\Context;
 use Flarum\Api\Endpoint\Update;
 use Flarum\Api\Schema\Boolean;
@@ -17,6 +18,14 @@ class DiscussionResourceFields
                 ->writable(function (Discussion $discussion, Context $context) {
                     return $context->endpoint instanceof Update
                         && $context->getActor()->can('front', $discussion);
+                })
+                ->set(function (Discussion $discussion, bool $frontpage) {
+                    if ($discussion->frontpage === $frontpage) {
+                        return;
+                    }
+
+                    $discussion->frontpage = $frontpage;
+                    $discussion->frontdate = Carbon::now();
                 }),
 
             Date::make('frontdate')
